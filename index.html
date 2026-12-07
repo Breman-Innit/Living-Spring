@@ -23,6 +23,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .sp{flex:1}
 .btn{height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--border);background:var(--bg);cursor:pointer;font-weight:500;transition:background .25s var(--ease),transform .25s var(--ease)}
 .btn:hover{background:var(--muted)}
+.btn:disabled{opacity:.6;cursor:default}
 .btn.p{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}.btn.p:hover{opacity:.9;background:var(--primary)}
 .btn.g{border-color:transparent}
 #menu{display:none}
@@ -58,7 +59,7 @@ tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--muted)}
 .ar{transition:transform .25s var(--ease);color:var(--mfg)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 24px}
 .sec{margin-top:48px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .3s var(--ease),transform .3s var(--ease);z-index:40}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .3s var(--ease),transform .3s var(--ease);z-index:60}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 main>*{animation:in .5s var(--ease) both}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}
@@ -76,13 +77,19 @@ dialog::backdrop{background:#0b1510a8}
 .mh{display:flex;justify-content:space-between;gap:16px;margin-bottom:20px}.mh p{color:var(--mfg);font-size:14px;margin-top:4px}
 .ib{width:36px;height:36px;border:1px solid var(--border);border-radius:6px;background:var(--bg);cursor:pointer;font-size:20px}
 .ff{display:grid;gap:14px}.ff label{display:grid;gap:6px;color:var(--mfg);font-size:13px;font-weight:500}
-.ff input,.ff select,.lf input[type=text]{width:100%;height:44px;padding:0 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg)}
-.fa{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+.ff input,.ff select,.lf input[type=text],.lf input[type=email],.lf input[type=password]{width:100%;height:44px;padding:0 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg)}
+.ff input[readonly]{background:var(--muted);font-weight:600;letter-spacing:.03em}
+.pw{position:relative}.pw input{padding-right:96px!important}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);height:32px;padding:0 12px;border:0;border-radius:6px;background:none;color:var(--primary);font-size:13px;font-weight:600;cursor:pointer}
+.pw button:hover{background:var(--primary-soft)}
+.ferr{color:#b42318;font-size:14px;min-height:20px;margin-top:12px}
+.fa{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .toast.act{pointer-events:auto}.toast button{margin-left:14px;background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer}
 .lnk{background:none;border:0;color:var(--primary);cursor:pointer;padding:4px 8px;border-radius:6px}.lnk:hover{background:var(--primary-soft)}
 td.act{white-space:nowrap;text-align:right}
-#login{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}#login[hidden]{display:none}
+#login,#force{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}#login[hidden],#force[hidden]{display:none}
 .lf{width:min(420px,100%);display:grid;gap:20px}.lf p{color:var(--mfg)}
+.chk{display:flex!important;grid-template-columns:none!important;flex-direction:row;align-items:center;gap:8px!important;cursor:pointer}.chk input{width:auto!important;height:auto!important;accent-color:var(--primary)}
 .roles{display:grid;gap:8px;border:0;padding:0}.roles legend{font-size:13px;font-weight:500;color:var(--mfg);margin-bottom:8px}
 .roles label{display:flex;gap:12px;align-items:center;border:1px solid var(--border);border-radius:6px;padding:12px 14px;cursor:pointer}
 .roles label:has(input:checked){border-color:var(--primary);background:var(--primary-soft)}.roles small{display:block;color:var(--mfg)}
@@ -116,7 +123,7 @@ td{display:flex;justify-content:space-between;align-items:center;gap:16px;paddin
 td:before{content:attr(data-label);color:var(--mfg);font-size:13px;text-align:left;flex:none}
 td:last-child{border-bottom:0}
 td:first-child{display:block;text-align:left;font-size:16px}td:first-child:before{content:none}
-td.act{justify-content:flex-end;gap:8px}td.act:before{content:none}.lnk{min-height:44px;padding:0 14px}
+td.act{justify-content:flex-end;gap:8px;flex-wrap:wrap}td.act:before{content:none}.lnk{min-height:44px;padding:0 14px}
 .stats{grid-template-columns:1fr 1fr;gap:20px 16px}.stats b{font-size:26px}
 .grid,.charts{grid-template-columns:1fr}
 .hb{grid-template-columns:80px 1fr 38px}
@@ -140,20 +147,26 @@ dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:12px 12px 0 0;bor
 <main id="main" tabindex="-1"></main>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<dialog id="dlg" aria-labelledby="rt"><form id="rf"><div class="mh"><div><h2 id="rt"></h2><p id="rd"></p></div><button class="ib" type="button" id="x" aria-label="Close">×</button></div><div class="ff" id="ff"></div><div class="fa"><button class="btn" type="button" id="cx">Cancel</button><button class="btn p" type="submit">Save record</button></div></form></dialog>
-<div id="login"><form class="lf" id="lf"><div><a class="brand" href="#" style="margin-bottom:20px"><span class="dot"></span>Living Spring</a><h1>Sign in</h1><p style="margin-top:8px">Choose your role to see the areas you can use. This demo does not check passwords.</p></div>
-<label class="ff" style="gap:6px"><span style="color:var(--mfg);font-size:13px;font-weight:500">Your name</span><input type="text" name="name" placeholder="e.g. Grace Mensah" autocomplete="name" required></label>
-<fieldset class="roles"><legend>Role</legend>
-<label><input type="radio" name="role" value="Administrator" checked><span>Administrator<small>Full access to every area, can add, edit and delete</small></span></label>
-<label><input type="radio" name="role" value="Instructor"><span>Instructor<small>Teaching areas, can add, edit and delete</small></span></label>
-<label><input type="radio" name="role" value="Student"><span>Student<small>Own learning areas, view only</small></span></label></fieldset>
+<dialog id="dlg" aria-labelledby="rt"><form id="rf"><div class="mh"><div><h2 id="rt"></h2><p id="rd"></p></div><button class="ib" type="button" id="x" aria-label="Close">×</button></div><div class="ff" id="ff"></div><p class="ferr" id="ferr" role="alert"></p><div class="fa"><button class="btn" type="button" id="cx">Cancel</button><button class="btn p" type="submit" id="sv">Save record</button></div></form></dialog>
+<div id="login"><form class="lf" id="lf"><div><a class="brand" href="#" style="margin-bottom:20px"><span class="dot"></span>Living Spring</a><h1>Sign in</h1><p style="margin-top:8px">Enter your User ID and password.</p></div>
+<label class="ff" style="gap:6px"><span style="color:var(--mfg);font-size:13px;font-weight:500">User ID</span><input type="text" name="username" id="em" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="e.g. LSS001" required></label>
+<label class="ff" style="gap:6px"><span style="color:var(--mfg);font-size:13px;font-weight:500">Password</span><div class="pw"><input type="password" name="password" id="pw" autocomplete="current-password" required><button type="button" id="pwt" aria-pressed="false" aria-label="Show password">Show</button></div></label>
+<p id="lerr" role="alert" style="color:#b42318;font-size:14px;min-height:20px"></p>
 <button class="btn p" type="submit" style="height:44px">Sign in</button></form></div>
+<div id="force" hidden><form class="lf" id="fp"><div><a class="brand" href="#" style="margin-bottom:20px"><span class="dot"></span>Living Spring</a><h1>Choose a new password</h1><p style="margin-top:8px">You signed in with a temporary password. Choose your own password to continue.</p></div>
+<label class="ff" style="gap:6px"><span style="color:var(--mfg);font-size:13px;font-weight:500">Temporary password</span><input class="fpw" type="password" name="current" autocomplete="current-password" required></label>
+<label class="ff" style="gap:6px"><span style="color:var(--mfg);font-size:13px;font-weight:500">New password (at least 8 characters)</span><input class="fpw" type="password" name="new" autocomplete="new-password" minlength="8" required></label>
+<label class="ff" style="gap:6px"><span style="color:var(--mfg);font-size:13px;font-weight:500">Confirm new password</span><input class="fpw" type="password" name="confirm" autocomplete="new-password" minlength="8" required></label>
+<label class="chk"><input type="checkbox" id="fshow"><span style="color:var(--mfg);font-size:13px;font-weight:500">Show passwords</span></label>
+<p id="perr" role="alert" style="color:#b42318;font-size:14px;min-height:20px"></p>
+<button class="btn p" type="submit" id="fsv" style="height:44px">Save new password</button>
+<button class="btn" type="button" id="fout" style="height:44px">Sign out</button></form></div>
 
 <script>
 
 const M=[
 ["dashboard","Dashboard","A clear view of today across classes, people and payments."],
-["users","User Management","Create accounts, assign roles and control who can sign in.","Add user",["Name","Role","Email","Status"],[["Ama Boateng","Admin","ama@livingspring.edu","Active"],["Kojo Asare","Instructor","kojo@livingspring.edu","Active"],["Efua Owusu","Student","efua@livingspring.edu","Active"],["Yaw Darko","Registrar","yaw@livingspring.edu","Suspended"]]],
+["users","User Management","Create accounts, assign roles and control who can sign in.","Add user",["Name","User ID","Role","Status"],[]],
 ["courses","Course Management","Build and publish the courses offered each term.","New course",["Course","Code","Instructor","Status"],[["Integrated Science","SCI201","Kojo Asare","Published"],["English Literature","ENG110","Abena Frimpong","Published"],["Mathematics II","MTH202","Samuel Tetteh","Draft"],["Basic Computing","ICT101","Nana Addo","Published"]]],
 ["students","Student Management","Admissions, enrolment records and guardian details.","Enrol student",["Student","Class","Guardian","Status"],[["Efua Owusu","Form 2A","Mrs. Owusu","Enrolled"],["Kwame Nti","Form 1B","Mr. Nti","Enrolled"],["Akosua Gyan","Form 3A","Mrs. Gyan","Pending"],["Esi Quaye","Form 2B","Mr. Quaye","Enrolled"]]],
 ["instructors","Instructor Management","Staff profiles, subjects and teaching loads.","Add instructor",["Instructor","Subject","Classes","Status"],[["Kojo Asare","Science","6","Active"],["Abena Frimpong","English","5","Active"],["Samuel Tetteh","Mathematics","7","On leave"],["Nana Addo","ICT","4","Active"]]],
@@ -173,17 +186,18 @@ const M=[
 ["calendar","Academic Calendar Management","Terms, holidays, exams and school events.","Add event",["Event","Date","Audience","Status"],[["Mid-term break","24 Nov","Everyone","Upcoming"],["Parents' evening","3 Dec","Guardians","Upcoming"],["End of term exams","12 Dec","Students","Upcoming"],["Carol service","18 Dec","Everyone","Upcoming"]]],
 ["admin","System Administration","Roles, backups, audit history and school settings.","Add role",["Setting","Area","Updated","Status"],[["Role permissions","Security","Today","Configured"],["Nightly backup","Data","03:00","Healthy"],["Grading scale","Academic","1 Sep","Configured"],["Audit log retention","Security","90 days","Review"]]]
 ];
-const $=s=>document.querySelector(s),main=$("#main"),nav=$("#nav"),dlg=$("#dlg"),KEY="ls-records-v2",SES="ls-session-v1";
+const $=s=>document.querySelector(s),main=$("#main"),nav=$("#nav"),dlg=$("#dlg"),KEY="ls-records-v2";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ACC={Administrator:null,Instructor:["dashboard","students","courses","content","assignments","exams","grading","attendance","progress","messages","forums","classroom","calendar"],Student:["dashboard","courses","content","assignments","exams","grading","progress","messages","forums","classroom","certificates","payments","calendar"]};
 let user=null,ed=null;
-try{const sv=JSON.parse(localStorage.getItem(KEY)||"{}");M.forEach(m=>{if(Array.isArray(sv[m[0]]))m[5]=sv[m[0]]})}catch{}
-try{user=JSON.parse(localStorage.getItem(SES)||"null")}catch{}
+try{const sv=JSON.parse(localStorage.getItem(KEY)||"{}");M.forEach(m=>{if(m[0]!=="users"&&Array.isArray(sv[m[0]]))m[5]=sv[m[0]]})}catch{}
 const allowed=m=>!ACC[user.role]||ACC[user.role].includes(m[0]),canEdit=()=>user.role!=="Student",byId=id=>M.find(m=>m[0]==id);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(M.map(m=>[m[0],m[5]]))))}catch{toast("Could not save in this browser")}};
-function toast(t,act,fn){const e=$("#toast");e.textContent=t;if(act){const b=document.createElement("button");b.textContent=act;b.onclick=()=>{fn();e.classList.remove("on")};e.append(b)}e.classList.toggle("act",!!act);e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),act?5000:2200)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(M.filter(m=>m[0]!=="users").map(m=>[m[0],m[5]]))))}catch{toast("Could not save in this browser")}};
+function toast(t,act,fn){const e=$("#toast");e.textContent=t;if(act){const b=document.createElement("button");b.textContent=act;b.onclick=()=>{fn();e.classList.remove("on")};e.append(b)}e.classList.toggle("act",!!act);e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),act?5000:3500)}
 const refresh=m=>{if((location.hash.slice(1)||"dashboard")==m[0])view(m)};
 const tag=s=>`<span class="tag ${/Draft|Closed|Paused|Not marked|Unread|Pending|Awaiting|Overdue|Suspended|Needs|Review|Running|On leave|Part/.test(s)?"m":""}">${esc(s)}</span>`;
+const genPw=()=>{const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789",a=new Uint32Array(10);crypto.getRandomValues(a);return[...a].map(n=>c[n%c.length]).join("")};
+async function uapi(method,body,qs=""){try{const r=await fetch("api/users.php"+qs,{method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined}),d=await r.json();return{ok:r.ok,d}}catch{return{ok:false,d:{error:"Cannot reach the server. Is Apache running?"}}}}
 function charts(){
 const att=[["Mon",96],["Tue",94],["Wed",95],["Thu",91],["Fri",94]];
 const col=att.map((d,i)=>{const h=d[1]*1.1,x=24+i*56;return `<rect x="${x}" y="${130-h}" width="36" height="${h}" rx="3" fill="var(--primary)"/><text x="${x+18}" y="${124-h}" text-anchor="middle">${d[1]}%</text><text x="${x+18}" y="146" text-anchor="middle">${d[0]}</text>`}).join("");
@@ -215,19 +229,77 @@ $("#chips").onclick=e=>{if(e.target.classList.contains("chip")){st=e.target.text
 out.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.e!=null)openForm(m,+b.dataset.e);if(b.dataset.d!=null){const i=+b.dataset.d,row=m[5].splice(i,1)[0];save();refresh(m);toast("Record deleted","Undo",()=>{m[5].splice(i,0,row);save();refresh(m)})}};
 if(ed_)$("#add").onclick=()=>openForm(m);draw()}
 function openForm(m,i){ed={m,i};const row=i==null?[]:m[5][i],sts=[...new Set(m[5].map(r=>r[r.length-1]))];
+$("#sv").hidden=false;$("#cx").textContent="Cancel";
 $("#rt").textContent=i==null?m[3]:"Edit record";$("#rd").textContent=(i==null?"Add a record to ":"Update this record in ")+m[1].toLowerCase()+".";
+$("#sv").textContent="Save record";$("#ferr").textContent="";
 $("#ff").innerHTML=m[4].map((l,k)=>`<label>${l}${k==m[4].length-1&&sts.length?`<select name="f${k}" required>${sts.map(s=>`<option${s==row[k]?" selected":""}>${esc(s)}</option>`).join("")}</select>`:`<input name="f${k}" value="${esc(row[k]??"")}" autocomplete="off" required>`}</label>`).join("");
 dlg.showModal();$("#ff input").focus()}
-$("#rf").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),{m,i}=ed,row=m[4].map((_,k)=>String(f.get("f"+k)||"").trim());if(row.some(v=>!v))return;i==null?m[5].unshift(row):m[5][i]=row;save();dlg.close();refresh(m);toast(i==null?"Record added":"Changes saved")};
+function creds(title,desc,uid,pw){$("#rt").textContent=title;$("#rd").textContent=desc;$("#ferr").textContent="";
+$("#ff").innerHTML=`<label>User ID<input value="${esc(uid)}" readonly></label><label>Temporary password<input value="${esc(pw)}" readonly></label>`;
+$("#sv").hidden=true;$("#cx").textContent="Done";ed={custom:async()=>{}}}
+async function usersView(){
+const m=byId("users");let rows=[],st="All",q="";
+main.innerHTML=`<h1>${m[1]}</h1><p class="lead">${m[2]}</p>
+<div class="bar"><input class="search" id="q" type="search" placeholder="Search by name or User ID" aria-label="Search"><button class="btn p" id="add">Add user</button></div>
+<div class="chips" id="chips"></div><div id="out"><div class="empty">Loading users…</div></div>`;
+const out=$("#out"),chipsEl=$("#chips");
+const chips=()=>{chipsEl.innerHTML=["All","Administrator","Instructor","Student","Suspended"].map(s=>`<button class="chip" aria-pressed="${s==st}">${s}</button>`).join("")};
+function draw(){const r=rows.filter(u=>(st=="All"||u.role==st||(st=="Suspended"&&u.status=="Suspended"))&&[u.name,u.username,u.role,u.status].join(" ").toLowerCase().includes(q));
+out.innerHTML=r.length?`<div class="tw"><table><thead><tr><th scope="col">Name</th><th scope="col">User ID</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col" style="text-align:right">Actions</th></tr></thead><tbody>${r.map(u=>`<tr><td data-label="Name" style="font-weight:500">${esc(u.name)}</td><td data-label="User ID" style="color:var(--mfg)">${esc(u.username)}</td><td data-label="Role" style="color:var(--mfg)">${esc(u.role)}</td><td data-label="Status">${tag(u.status)}${u.must_change_password==1?' <span class="tag m">Temp password</span>':""}</td><td class="act"><button class="lnk" data-a="edit" data-id="${u.id}" aria-label="Edit ${esc(u.name)}">Edit</button><button class="lnk" data-a="reset" data-id="${u.id}" aria-label="Reset password for ${esc(u.name)}">Reset password</button><button class="lnk" data-a="del" data-id="${u.id}" aria-label="Delete ${esc(u.name)}">Delete</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">${rows.length?"Nothing matches your search.":"No users yet."}</div>`}
+async function load(){const {ok,d}=await uapi("GET");if(!ok){out.innerHTML=`<div class="empty">${esc(d.error||"Could not load users")}</div>`;return}rows=d.users;chips();draw()}
+function userForm(u){const isNew=!u,opt=(a,v)=>a.map(x=>`<option${x==v?" selected":""}>${x}</option>`).join("");
+$("#sv").hidden=false;$("#cx").textContent="Cancel";
+$("#rt").textContent=isNew?"Add user":"Edit user";
+$("#rd").textContent=isNew?"The User ID is created automatically. They must change the temporary password when they first sign in.":"User ID "+u.username+" cannot be changed.";
+$("#sv").textContent=isNew?"Add user":"Save changes";$("#ferr").textContent="";
+$("#ff").innerHTML=`<label>Full name<input name="name" value="${esc(u?u.name:"")}" required autocomplete="off"></label><label>Role<select name="role">${opt(["Administrator","Instructor","Student"],u?u.role:"Student")}</select></label>${isNew?'<label>Temporary password<div class="pw"><input name="password" id="tp" type="text" minlength="8" required autocomplete="off"><button type="button" id="gen">Generate</button></div></label>':`<label>Status<select name="status">${opt(["Active","Suspended"],u.status)}</select></label>`}`;
+if(isNew)$("#gen").onclick=()=>{$("#tp").value=genPw()};
+ed={custom:async fd=>{const body=Object.fromEntries(fd);if(u)body.id=u.id;const {ok,d}=await uapi(u?"PUT":"POST",body);if(!ok){$("#ferr").textContent=d.error||"Could not save";return}
+if(u){dlg.close();toast("Changes saved");load();return}
+creds("Account created","Give these details to "+body.name+". They must choose a new password when they first sign in.",d.username,body.password);load()}};
+dlg.showModal();$("#ff input").focus()}
+function resetForm(u){$("#sv").hidden=false;$("#cx").textContent="Cancel";
+$("#rt").textContent="Reset password";$("#rd").textContent="Set a temporary password for "+u.name+" ("+u.username+"). They must change it the next time they sign in.";$("#sv").textContent="Reset password";$("#ferr").textContent="";
+$("#ff").innerHTML='<label>Temporary password<div class="pw"><input name="password" id="tp" type="text" minlength="8" required autocomplete="off"><button type="button" id="gen">Generate</button></div></label>';
+$("#gen").onclick=()=>{$("#tp").value=genPw()};
+ed={custom:async fd=>{const {ok,d}=await uapi("PUT",{id:u.id,password:fd.get("password")});if(!ok){$("#ferr").textContent=d.error||"Could not reset the password";return}
+creds("Password reset","Give these details to "+u.name+". They must change the password the next time they sign in.",u.username,fd.get("password"));load()}};
+dlg.showModal();$("#tp").focus()}
+$("#q").oninput=e=>{q=e.target.value.toLowerCase();draw()};
+chipsEl.onclick=e=>{if(e.target.classList.contains("chip")){st=e.target.textContent;chips();draw()}};
+$("#add").onclick=()=>userForm(null);
+out.onclick=async e=>{const b=e.target.closest("button");if(!b)return;const u=rows.find(x=>x.id==b.dataset.id);if(!u)return;
+if(b.dataset.a=="edit")userForm(u);
+if(b.dataset.a=="reset")resetForm(u);
+if(b.dataset.a=="del"){if(!confirm("Delete "+u.name+" ("+u.username+")? This cannot be undone."))return;const {ok,d}=await uapi("DELETE",null,"?id="+u.id);if(!ok){toast(d.error||"Could not delete");return}toast("User deleted");load()}};
+load()}
+$("#rf").onsubmit=e=>{e.preventDefault();if(ed.custom){const b=$("#sv");b.disabled=true;ed.custom(new FormData(e.target)).finally(()=>{b.disabled=false});return}const f=new FormData(e.target),{m,i}=ed,row=m[4].map((_,k)=>String(f.get("f"+k)||"").trim());if(row.some(v=>!v))return;i==null?m[5].unshift(row):m[5][i]=row;save();dlg.close();refresh(m);toast(i==null?"Record added":"Changes saved")};
 $("#x").onclick=$("#cx").onclick=()=>dlg.close();
 function route(){if(!user)return;let m=byId(location.hash.slice(1)||"dashboard")||M[0];if(!allowed(m)){m=M[0];toast("Your role can't open that area")}
 nav.querySelectorAll("a").forEach(a=>a.dataset.id==m[0]?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
-m[0]=="dashboard"?dash():view(m);document.title=m[1]+" · Living Spring";nav.classList.remove("open");$("#menu").setAttribute("aria-expanded","false");scrollTo(0,0)}
-function showApp(){$("#login").hidden=!!user;if(!user)return;$("#who").textContent=user.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();$("#who").title=user.name+" · "+user.role;$("#who").setAttribute("aria-label","Signed in as "+user.name+", "+user.role);nav.innerHTML=M.filter(allowed).map(m=>`<a href="#${m[0]}" data-id="${m[0]}">${m[1]}</a>`).join("")+'<button class="btn nav-out" id="signout2" type="button">Sign out</button>';route()}
-$("#lf").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);user={name:String(f.get("name")).trim(),role:f.get("role")};try{localStorage.setItem(SES,JSON.stringify(user))}catch{}showApp()};
-document.addEventListener("click",e=>{if(!e.target.closest("#signout,#signout2"))return;user=null;try{localStorage.removeItem(SES)}catch{}location.hash="";$("#lf").reset();showApp()});
+m[0]=="dashboard"?dash():m[0]=="users"?usersView():view(m);document.title=m[1]+" · Living Spring";nav.classList.remove("open");$("#menu").setAttribute("aria-expanded","false");scrollTo(0,0)}
+function showApp(){$("#login").hidden=!!user;$("#force").hidden=!(user&&user.must_change_password==1);if(!user||user.must_change_password==1)return;$("#who").textContent=user.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();$("#who").title=user.name+" · "+user.role;$("#who").setAttribute("aria-label","Signed in as "+user.name+", "+user.role);nav.innerHTML=M.filter(allowed).map(m=>`<a href="#${m[0]}" data-id="${m[0]}">${m[1]}</a>`).join("")+'<button class="btn nav-out" id="signout2" type="button">Sign out</button>';route()}
+function hidePw(){$("#pw").type="password";$("#pwt").textContent="Show";$("#pwt").setAttribute("aria-pressed","false");$("#pwt").setAttribute("aria-label","Show password")}
+function hideFp(){$("#fp").reset();document.querySelectorAll(".fpw").forEach(i=>i.type="password");$("#perr").textContent=""}
+$("#pwt").onclick=()=>{const p=$("#pw"),show=p.type==="password";p.type=show?"text":"password";$("#pwt").textContent=show?"Hide":"Show";$("#pwt").setAttribute("aria-pressed",show);$("#pwt").setAttribute("aria-label",show?"Hide password":"Show password");p.focus()};
+$("#fshow").onchange=e=>document.querySelectorAll(".fpw").forEach(i=>i.type=e.target.checked?"text":"password");
+$("#fp").oninput=()=>{$("#perr").textContent=""};
+$("#fp").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),err=$("#perr"),np=f.get("new");err.textContent="";
+if(np!==f.get("confirm")){err.textContent="The two new passwords do not match";return}
+if(np.length<8){err.textContent="The new password must be at least 8 characters";return}
+const b=$("#fsv");b.disabled=true;
+try{const r=await fetch("api/change_password.php",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({current:f.get("current"),new:np})}),d=await r.json();
+if(!r.ok){err.textContent=d.error||"Could not change the password";return}
+user.must_change_password=0;hideFp();showApp();toast("Password changed. Welcome!")}catch{err.textContent="Cannot reach the server. Is Apache running?"}finally{b.disabled=false}};
+$("#lf").oninput=()=>{$("#lerr").textContent=""};
+$("#lf").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),err=$("#lerr");err.textContent="";
+try{const r=await fetch("api/login.php",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:f.get("username"),password:f.get("password")})}),d=await r.json();
+if(!r.ok){err.textContent=d.error||"Could not sign in";$("#pw").value="";hidePw();$("#pw").focus();return}
+user=d.user;$("#lf").reset();hidePw();showApp()}catch{err.textContent="Cannot reach the server. Is Apache running?"}};
+document.addEventListener("click",async e=>{if(!e.target.closest("#signout,#signout2,#fout"))return;try{await fetch("api/logout.php")}catch{}user=null;location.hash="";$("#lf").reset();hidePw();hideFp();$("#lerr").textContent="";showApp()});
 $("#scrim").onclick=()=>{nav.classList.remove("open");$("#menu").setAttribute("aria-expanded","false")};
-addEventListener("hashchange",route);showApp();
+addEventListener("hashchange",route);
+fetch("api/me.php").then(r=>r.ok?r.json():null).then(d=>{user=d&&d.user||null;showApp()}).catch(()=>showApp());
 $("#menu").onclick=()=>{const o=nav.classList.toggle("open");$("#menu").setAttribute("aria-expanded",o)};
 const tb=$("#theme"),sun='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>',moon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>';
 function th(){const d=document.documentElement.dataset.theme=="dark",l=d?"Switch to light mode":"Switch to dark mode";tb.innerHTML=d?sun:moon;tb.setAttribute("aria-label",l);tb.title=l}
