@@ -103,10 +103,6 @@ if ($method === 'PUT') {
     if (isset($in['password'])) {
         $pdo->prepare('UPDATE users SET password_hash = ?, must_change_password = 1 WHERE id = ?')
             ->execute([password_hash($in['password'], PASSWORD_DEFAULT), $id]);
-        $pdo->prepare(
-            "UPDATE password_requests SET status = 'Done', resolved_at = NOW()
-             WHERE user_id = ? AND status = 'Pending'"
-        )->execute([$id]);
     }
 
     json_out(['ok' => true]);

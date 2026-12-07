@@ -50,16 +50,6 @@ CREATE TABLE IF NOT EXISTS courses (
   FOREIGN KEY (instructor_id) REFERENCES instructors(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS password_requests (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  user_id INT NULL,
-  email VARCHAR(150) NOT NULL,
-  status ENUM('Pending','Done') NOT NULL DEFAULT 'Pending',
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  resolved_at TIMESTAMP NULL,
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE IF NOT EXISTS id_counters (
   prefix VARCHAR(3) PRIMARY KEY,
   last_number INT NOT NULL DEFAULT 0
